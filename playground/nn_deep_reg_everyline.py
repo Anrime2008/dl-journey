@@ -190,6 +190,20 @@ def update(params, grads, lr):
     return params                                      # 【语法】返回
 
 
+def smooth(values, window=101):
+    """
+    滑动平均：把相邻 window 个数取平均，用来把"毛刺"压掉，看清趋势。
+    只是为了画图好看，不影响任何训练结果。
+    """
+    out = []                                              # 【语法】结果列表
+    half = window // 2                                    # 【语法】// 是整除
+    for i in range(len(values)):                          # 【语法】逐点
+        lo = max(0, i - half)                             # 【语法】左边界，防止越界
+        hi = min(len(values), i + half + 1)               # 【语法】右边界
+        out.append(float(np.mean(values[lo:hi])))         # 【数学】取平均
+    return out                                            # 【语法】返回平滑后的序列
+
+
 # =============================================================================
 # 第 7 节：预测与准确率
 # =============================================================================
@@ -283,9 +297,9 @@ def main():
 
     # ---------- 画图：三条验证损失曲线 ----------
     plt.figure(figsize=(6.5, 4))                             # 【语法】开图
-    plt.plot(hist0["val_loss"], label="λ=0（无正则）")        # 【语法】画第一条
+    plt.plot(smooth(hist0["val_loss"]), label="λ=0（无正则）")   # 【语法】画第一条（已平滑）
     for lam, vl, va in results:                              # 【语法】画其余三条
-        plt.plot(vl, label=f"λ={lam}  val={va:.1f}%")
+        plt.plot(smooth(vl), label=f"λ={lam}  val={va:.1f}%")   # 【语法】平滑后画
     plt.xlabel("epoch")                                      # 【语法】横轴名
     plt.ylabel("validation loss")                            # 【语法】纵轴名
     plt.legend(fontsize=8)                                   # 【语法】图例
